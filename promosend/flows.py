@@ -83,14 +83,24 @@ def brl(v):
     return "R$ " + f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+STORES = {"mercadolivre": "NO MERCADO LIVRE", "ml_api": "NO MERCADO LIVRE", "amazon": "NA AMAZON", "shopee": "NA SHOPEE"}
+GROUP_INVITE = "https://chat.whatsapp.com/KTtJOiS5GPS819NrfySgtz"
+
+
 def caption(p, html=False):
     """Texto do post: marcação do WhatsApp ou HTML do Telegram."""
     b, s, e = ("<b>{}</b>", "<s>{}</s>", escape) if html else ("*{}*", "~{}~", str)
-    lines = [b.format(e(p["name"])), ""]
-    if p["price_original"]:
-        lines.append(s.format(f"De {brl(p['price_original'])}"))
-    lines.append(b.format(f"Por {brl(p['price'])}") + (f" ({e(p['discount'])})" if p["discount"] else ""))
-    lines += ["", f"🛒 {e(p['affiliate_url'])}"]
+    store = STORES.get(p["provider"], "NA " + p["provider"].upper())
+    lines = [b.format(f"🏷️ DESCONTÃO {store} 🏷️"), "", f"📦 {e(p['name'])}", ""]
+    old, price = p["price_original"], p["price"]
+    if old and old > price:
+        lines.append(s.format(brl(old)))
+    lines.append(b.format(f"💥 {brl(price)}") + (f"   {e(p['discount'])}" if p["discount"] else ""))
+    if old and old > price:
+        lines.append(f"🤑 Você economiza {brl(old - price)}")
+    lines += ["", b.format(f"👉 VER {store}:"), f"🛒 {e(p['affiliate_url'])}", "",
+              "⏰ Oferta por tempo limitado — pode acabar a qualquer momento.", "",
+              f"🔗 Convide um amigo para o grupo: {GROUP_INVITE}"]
     return "\n".join(lines)
 
 
